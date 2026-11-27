@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx db/manage.ts migrate",
+    "db:setup": "tsx db/manage.ts setup",
     "db:seed": "tsx db/manage.ts seed",
     "db:cleanup": "tsx db/manage.ts cleanup",
     "test": "vitest run",

@@ -99,9 +99,10 @@ export async function migrate(db: Connection) {
   }
 }
 
-export async function seed(db: Connection) {
-  await db.transaction(async tx => {
+export async function seed(db: Connection, { onlyIfEmpty = false } = {}) {
+  return db.transaction(async tx => {
     await tx.query("SELECT pg_advisory_xact_lock(2415871)");
+    if (onlyIfEmpty && (await tx.query("SELECT 1 FROM products LIMIT 1")).rows.length) return false;
     for (const [index, category] of categories.entries()) {
       await tx.query(`INSERT INTO categories VALUES ($1,$2,$3) ON CONFLICT (slug)
         DO UPDATE SET name=excluded.name, sort_order=excluded.sort_order`, [category.slug, category.name, index + 1]);
@@ -132,6 +133,7 @@ export async function seed(db: Connection) {
           ON CONFLICT (product_id,uk_size) DO UPDATE SET stock_count=excluded.stock_count, updated_at=now()`, [id, size, shoe.sizes.includes(size) ? 8 : 0]);
       }
     }
+    return true;
   });
 }
 

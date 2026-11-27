@@ -16,6 +16,9 @@ test("migrations and demo seed preserve product IDs and build inventory against 
     await seed(db);
     const ids = "SELECT id,slug,price_minor FROM products WHERE is_published ORDER BY featured_rank";
     const first = (await db.query(ids)).rows;
+    await db.query("UPDATE products SET price_minor = 239900 WHERE slug = 'alder-court'");
+    expect(await seed(db, { onlyIfEmpty: true })).toBe(false);
+    expect((await db.query(ids)).rows[0]).toMatchObject({ price_minor: 239900 });
     await migrate(db);
     await seed(db);
     expect(first).toHaveLength(6);

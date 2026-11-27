@@ -16,7 +16,7 @@ To use a PostgreSQL 17 server, configure `DATABASE_URL` and run `npm run db:migr
 ## Neon PostgreSQL and sign-in history
 
 1. In your Neon project's **Connect** dialog, select your branch and database. Save the pooled URL as `DATABASE_URL` and the direct URL as `MIGRATION_DATABASE_URL` in `.env.local`. Use the same branch and database for both. Keep both values private. [Neon connection guide](https://neon.com/docs/connect/connect-from-any-app)
-2. Run `npm run db:migrate`. For a new Neon database, also run `npm run db:seed`. Restart the app after changing the connection settings. If you use separate database roles, grant the runtime role the necessary read, insert, and cleanup permissions on the new `login_activity` table along with the existing catalog and authentication permissions.
+2. Run `npm run db:setup` to apply migrations and load the six sample shoes only when the catalog is empty. The command uses the direct URL when configured and the runtime URL otherwise. To apply only schema changes, run `npm run db:migrate`. Restart the app after changing the connection settings. If you use separate database roles, grant the runtime role the necessary read, insert, and cleanup permissions on the new `login_activity` table along with the existing catalog and authentication permissions.
 3. Sign in and open **Account → Recent sign-ins**. The page shows your latest 10 successful sign-ins from the past 90 days. The migration backfills retained session rows from the same database. Use a Neon development branch when trying the app with its local test OTP. The local preview database is independent of Neon.
 
 To review activity across accounts, run this in the Neon SQL Editor on the app's branch. It displays masked mobile numbers.
@@ -46,6 +46,8 @@ npm run test:e2e
 The browser checks use Playwright Chromium. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an installed Chromium-based browser, or install Chromium with `npx playwright install chromium`.
 
 ## Staging and production
+
+For Vercel, import the GitHub repository and set the Neon pooled URL as the project’s server-side `DATABASE_URL` for Production. Keep the direct migration URL in the release environment where you run `npm run db:setup`. Set `APP_ORIGIN` to the deployed HTTPS origin and configure the production values listed in `.env.example`, including Twilio Verify for SMS sign-in. [Vercel environment variables](https://vercel.com/docs/environment-variables)
 
 Use a Node hosting service, managed PostgreSQL 17, HTTPS, separate migration credentials, and a separate Twilio Verify service for each hosted environment. Configure the values in `.env.example` and set `DEPLOY_ENV` explicitly to `staging` or `production`. At the trusted proxy, overwrite the configured client IP header and block direct application access. Enable India SMS routing and provider abuse controls. Verify actual +91 delivery on a controlled number.
 
